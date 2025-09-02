@@ -21,7 +21,6 @@ import { experimental_useObject as useObject } from '@ai-sdk/react'
 import { usePostHog } from 'posthog-js/react'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useLocalStorage } from 'usehooks-ts'
-import { z } from 'zod'
 
 export default function Home() {
   const [chatInput, setChatInput] = useLocalStorage('chat', '')
@@ -70,78 +69,37 @@ export default function Home() {
   // Agent flow
     const { object, submit, isLoading, stop, error } = useObject({
     api: '/api/agent',
-    schema: z.object({
-      messages: z.array(z.object({
-        role: z.string(),
-        content: z.string(),
-      })),
-    }),
+    schema,
     onError: (error) => {
       console.error('Error submitting request:', error)
       setErrorMessage(error.message)
     },
-    onFinish: async ({ object: results, error }) => {
+    onFinish: async ({ object: fragment, error }) => {
       if (!error) {
-        console.log('[AGENT RESPONSE]', results)
+        console.log('Fragment from agent', fragment)
+        setIsPreviewLoading(true)
+        posthog.capture('fragment_generated', {
+          template: fragment?.template,
+        })
+
+
+        const result = {
+          sbxId: fragment?.sbxId,
+          template: fragment?.template,
+          agentResults: fragment?.agentResults,
+          url: fragment?.agentUrl,
+        } as ExecutionResultAgent
+
+        posthog.capture('sandbox_created', { url: result.url })
+
+        setResult(result)
+        setCurrentPreview({ fragment, result })
+        setMessage({ result })
+        setCurrentTab('fragment')
+        setIsPreviewLoading(false)
       }
     },
   })
-
-  // if (selectedTemplate === 'anthropic-claude-code') {
-  //   const response = async () => await fetch('/api/agent', {
-  //     method: 'POST',
-  //     body: JSON.stringify({
-  //       messages,
-  //       userID: session?.user?.id,
-  //       teamID: userTeam?.id,
-  //       accessToken: session?.access_token,
-  //     }),
-
-  //   })
-  // }
-
-  // const { object, submit, isLoading, stop, error } = useObject({
-  //   api: '/api/chat',
-  //   schema,
-  //   onError: (error) => {
-  //     console.error('Error submitting request:', error)
-  //     if (error.message.includes('limit')) {
-  //       setIsRateLimited(true)
-  //     }
-
-  //     setErrorMessage(error.message)
-  //   },
-  //   onFinish: async ({ object: fragment, error }) => {
-  //     if (!error) {
-  //       // send it to /api/sandbox
-  //       console.log('fragment', fragment)
-  //       setIsPreviewLoading(true)
-  //       posthog.capture('fragment_generated', {
-  //         template: fragment?.template,
-  //       })
-
-  //       const response = await fetch('/api/sandbox', {
-  //         method: 'POST',
-  //         body: JSON.stringify({
-  //           fragment,
-  //           userID: session?.user?.id,
-  //           teamID: userTeam?.id,
-  //           accessToken: session?.access_token,
-  //         }),
-  //       })
-
-  //       const result = await response.json()
-  //       console.log('result', result)
-  //       posthog.capture('sandbox_created', { url: result.url })
-
-  //       setResult(result)
-  //       setCurrentPreview({ fragment, result })
-  //       setMessage({ result })
-  //       setCurrentTab('fragment')
-  //       setIsPreviewLoading(false)
-  //     }
-  //   },
-  // })
 
   useEffect(() => {
     if (object) {

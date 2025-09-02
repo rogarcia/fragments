@@ -24,6 +24,12 @@ export const fragmentSchema = z.object({
   // })),
   // code_finished: z.boolean().describe('Detect if finished generating the code.'),
   // error: z.string().optional().describe('Error message if the fragment is not valid.'),
+  sbxId: z.string().describe('Sandbox ID of the fragment.'),
+  agentUrl: z.string().describe('URL of the agent.'),
+  agentResults: z.object({
+    stdout: z.string().describe('Standard output of the agent.'),
+    stderr: z.string().describe('Standard error of the agent.'),
+  }).describe('Results of the agent.'),
 })
 
 export type FragmentSchema = z.infer<typeof fragmentSchema>

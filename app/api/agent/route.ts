@@ -1,4 +1,3 @@
-import { ExecutionResultAgent } from '@/lib/types'
 import { Sandbox } from '@e2b/code-interpreter'
 import { ModelMessage } from 'ai'
 const sandboxTimeout = 5 * 60 * 1000 // 5 minutes in ms
@@ -59,13 +58,20 @@ export async function POST(req: Request) {
   )
   console.log('results', results)
 
-  return new Response(
-      JSON.stringify({
-        sbxId: sbx?.sandboxId,
-        template: 'anthropic-claude-code',
-        agentResults: results,
-        url: `https://${sbx?.getHost(80)}`,
-      } as ExecutionResultAgent),
-  )
+  return new Response(JSON.stringify({
+    sbxId: sbx?.sandboxId,
+    description: results.stdout,
+    title: results.stdout,
+    commentary: "This is a generated code by the agent",
+    template: 'anthropic-claude-code',
+    port: 80,
+    file_path: 'index.html',
+    additional_dependencies: [],
+    has_additional_dependencies: false,
+    install_dependencies_command: '',
+    agentResults: results,
+    code: "// This is a generated code by the agent",
+    agentUrl: `https://${sbx?.getHost(80)}`,
+  }))
 
 }
