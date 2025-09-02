@@ -1,4 +1,11 @@
 {
+  "anthropic-claude-code": {
+    "name": "Next.js developer",
+    "lib": ["nextjs@14.2.5", "typescript", "@types/node", "@types/react", "@types/react-dom", "postcss", "tailwindcss", "shadcn"],
+    "file": "pages/index.tsx",
+    "instructions": "A Next.js 13+ app that reloads automatically. Using the pages router.",
+    "port": 3000
+  },
   "code-interpreter-v1": {
     "name": "Python data analyst",
     "lib": ["python", "jupyter", "numpy", "pandas", "matplotlib", "seaborn", "plotly"],
@@ -6,7 +13,7 @@
     "instructions": "Runs code as a Jupyter notebook cell. Strong data analysis angle. Can use complex visualisation to explain results.",
     "port": null
   },
-  "nextjs-developer": {
+  "4g5wdrw7dxtywui8qgyd": {
     "name": "Next.js developer",
     "lib": ["nextjs@14.2.5", "typescript", "@types/node", "@types/react", "@types/react-dom", "postcss", "tailwindcss", "shadcn"],
     "file": "pages/index.tsx",

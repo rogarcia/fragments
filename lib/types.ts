@@ -1,5 +1,5 @@
 import { TemplateId } from './templates'
-import { ExecutionError, Result } from '@e2b/code-interpreter'
+import { CommandResult, ExecutionError, Result } from '@e2b/code-interpreter'
 
 type ExecutionResultBase = {
   sbxId: string
@@ -18,4 +18,10 @@ export type ExecutionResultWeb = ExecutionResultBase & {
   url: string
 }
 
-export type ExecutionResult = ExecutionResultInterpreter | ExecutionResultWeb
+export type ExecutionResultAgent = ExecutionResultBase & {
+  template: 'anthropic-claude-code'
+  agentResults: CommandResult
+  url: string
+}
+
+export type ExecutionResult = ExecutionResultInterpreter | ExecutionResultWeb | ExecutionResultAgent

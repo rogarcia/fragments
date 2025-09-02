@@ -72,6 +72,11 @@ export async function POST(req: Request) {
       messages,
       maxRetries: 0, // do not retry on errors
       ...modelParams,
+      onFinish: (result) => {
+        console.log('[LLM STREAM] Stream Finished', {
+          ...result,
+        })
+      }
     })
 
     return stream.toTextStreamResponse()

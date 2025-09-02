@@ -15,12 +15,13 @@ import modelsList from '@/lib/models.json'
 import { FragmentSchema, fragmentSchema as schema } from '@/lib/schema'
 import { supabase } from '@/lib/supabase'
 import templates, { TemplateId } from '@/lib/templates'
-import { ExecutionResult } from '@/lib/types'
+import { ExecutionResult, ExecutionResultAgent } from '@/lib/types'
 import { DeepPartial } from 'ai'
 import { experimental_useObject as useObject } from '@ai-sdk/react'
 import { usePostHog } from 'posthog-js/react'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useLocalStorage } from 'usehooks-ts'
+import { z } from 'zod'
 
 export default function Home() {
   const [chatInput, setChatInput] = useLocalStorage('chat', '')
@@ -58,54 +59,89 @@ export default function Home() {
   const currentModel = filteredModels.find(
     (model) => model.id === languageModel.model,
   )
-  const currentTemplate =
-    selectedTemplate === 'auto'
-      ? templates
-      : { [selectedTemplate]: templates[selectedTemplate] }
+
+  const currentTemplate = 'anthropic-claude-code'
+  // const currentTemplate =
+  //   selectedTemplate === 'auto'
+  //     ? templates
+  //     : { [selectedTemplate]: templates[selectedTemplate] }
   const lastMessage = messages[messages.length - 1]
 
-  const { object, submit, isLoading, stop, error } = useObject({
-    api: '/api/chat',
-    schema,
+  // Agent flow
+    const { object, submit, isLoading, stop, error } = useObject({
+    api: '/api/agent',
+    schema: z.object({
+      messages: z.array(z.object({
+        role: z.string(),
+        content: z.string(),
+      })),
+    }),
     onError: (error) => {
       console.error('Error submitting request:', error)
-      if (error.message.includes('limit')) {
-        setIsRateLimited(true)
-      }
-
       setErrorMessage(error.message)
     },
-    onFinish: async ({ object: fragment, error }) => {
+    onFinish: async ({ object: results, error }) => {
       if (!error) {
-        // send it to /api/sandbox
-        console.log('fragment', fragment)
-        setIsPreviewLoading(true)
-        posthog.capture('fragment_generated', {
-          template: fragment?.template,
-        })
-
-        const response = await fetch('/api/sandbox', {
-          method: 'POST',
-          body: JSON.stringify({
-            fragment,
-            userID: session?.user?.id,
-            teamID: userTeam?.id,
-            accessToken: session?.access_token,
-          }),
-        })
-
-        const result = await response.json()
-        console.log('result', result)
-        posthog.capture('sandbox_created', { url: result.url })
-
-        setResult(result)
-        setCurrentPreview({ fragment, result })
-        setMessage({ result })
-        setCurrentTab('fragment')
-        setIsPreviewLoading(false)
+        console.log('[AGENT RESPONSE]', results)
       }
     },
   })
+
+  // if (selectedTemplate === 'anthropic-claude-code') {
+  //   const response = async () => await fetch('/api/agent', {
+  //     method: 'POST',
+  //     body: JSON.stringify({
+  //       messages,
+  //       userID: session?.user?.id,
+  //       teamID: userTeam?.id,
+  //       accessToken: session?.access_token,
+  //     }),
+
+  //   })
+  // }
+
+  // const { object, submit, isLoading, stop, error } = useObject({
+  //   api: '/api/chat',
+  //   schema,
+  //   onError: (error) => {
+  //     console.error('Error submitting request:', error)
+  //     if (error.message.includes('limit')) {
+  //       setIsRateLimited(true)
+  //     }
+
+  //     setErrorMessage(error.message)
+  //   },
+  //   onFinish: async ({ object: fragment, error }) => {
+  //     if (!error) {
+  //       // send it to /api/sandbox
+  //       console.log('fragment', fragment)
+  //       setIsPreviewLoading(true)
+  //       posthog.capture('fragment_generated', {
+  //         template: fragment?.template,
+  //       })
+
+  //       const response = await fetch('/api/sandbox', {
+  //         method: 'POST',
+  //         body: JSON.stringify({
+  //           fragment,
+  //           userID: session?.user?.id,
+  //           teamID: userTeam?.id,
+  //           accessToken: session?.access_token,
+  //         }),
+  //       })
+
+  //       const result = await response.json()
+  //       console.log('result', result)
+  //       posthog.capture('sandbox_created', { url: result.url })
+
+  //       setResult(result)
+  //       setCurrentPreview({ fragment, result })
+  //       setMessage({ result })
+  //       setCurrentTab('fragment')
+  //       setIsPreviewLoading(false)
+  //     }
+  //   },
+  // })
 
   useEffect(() => {
     if (object) {
