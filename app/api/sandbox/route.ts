@@ -42,12 +42,6 @@ export async function POST(req: Request) {
       : {}),
   })
 
-    // Setup environment
-    // await sbx.commands.run(fragment.environment_setup_command)
-    // console.log(
-    //   `Environment setup: ${fragment.environment_setup_command} in sandbox ${sbx.sandboxId}`,
-    // )
-
   // Install packages
   if (fragment.has_additional_dependencies) {
     await sbx.commands.run(fragment.install_dependencies_command)
@@ -55,45 +49,6 @@ export async function POST(req: Request) {
       `Installed dependencies: ${fragment.additional_dependencies.join(', ')} in sandbox ${sbx.sandboxId}`,
     )
   }
-
-  // Install packages
-  // if (fragment.install_dependencies_command && Array.isArray(fragment.install_dependencies_command)) {
-  //   const result = await sbx.commands.run(fragment.install_dependencies_command.join('; '), {
-  //     timeoutMs: 300000, // 5 minutes in ms
-  //     onStdout: (data) => {
-  //       console.log(data)
-  //     },
-  //     onStderr: (data) => {
-  //       console.log(data)
-  //     },
-  //   })
-  //   console.log(result)
-
-  //   await sbx.commands.run('npx next --turbo', {
-  //     background: true,
-  //     onStdout: (data) => {
-  //       console.log(data)
-  //     },
-  //     onStderr: (data) => {
-  //       console.log(data)
-  //     },
-  //   })
-
-  //   await sbx.commands.run('sleep 3')
-  //   console.log('Started server')
-
-  //   // fragment.install_dependencies_command.forEach(async (command) => {
-  //   //   await sbx.commands.run(command)
-  //   //   console.log(`Installed dependency: ${command} in sandbox ${sbx.sandboxId}`)
-  //   // })
-  // }
-
-
-
-    // await sbx.commands.run(fragment.install_dependencies_command)
-    // console.log(
-    //   `Installed dependencies: ${fragment.dependencies.join(', ')} in sandbox ${sbx.sandboxId}`,
-    // )
 
   // Copy code to fs
   if (fragment.code && Array.isArray(fragment.code)) {
@@ -129,18 +84,4 @@ export async function POST(req: Request) {
       url: `https://${sbx?.getHost(fragment.port || 80)}`,
     } as ExecutionResultWeb),
   )
-
-  // const { logs, error, results } = await sbx.runCode(fragment.code || '')
-
-  // // return new Response(
-  //   JSON.stringify({
-  //     sbxId: sbx?.sandboxId,
-  //     template: "code-interpreter-v1",
-  //     url: `https://${sbx?.getHost(fragment.port || 80)}`,
-  //     stdout: logs.stdout,
-  //     stderr: logs.stderr,
-  //     runtimeError: error,
-  //     cellResults: results,
-  //   } as ExecutionResultInterpreter),
-  // )
 }

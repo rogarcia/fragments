@@ -59,7 +59,7 @@ export default function Home() {
     (model) => model.id === languageModel.model,
   )
 
-  const currentTemplate = 'anthropic-claude-code'
+  const currentTemplate = 'code-agent-s3fs'
   // const currentTemplate =
   //   selectedTemplate === 'auto'
   //     ? templates

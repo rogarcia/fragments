@@ -1,0 +1,18 @@
+# This is a config for E2B sandbox template.
+# You can use template ID (tzijpp7tg0nhovr0dk7l) or template name (code-agent-s3fs) to create a sandbox:
+
+# Python SDK
+# from e2b import Sandbox, AsyncSandbox
+# sandbox = Sandbox("code-agent-s3fs") # Sync sandbox
+# sandbox = await AsyncSandbox.create("code-agent-s3fs") # Async sandbox
+
+# JS SDK
+# import { Sandbox } from 'e2b'
+# const sandbox = await Sandbox.create('code-agent-s3fs')
+
+team_id = "09d902b4-9815-4aeb-9300-b03f5444bbc1"
+memory_mb = 4_096
+cpu_count = 4
+dockerfile = "e2b.Dockerfile"
+template_name = "code-agent-s3fs"
+template_id = "tzijpp7tg0nhovr0dk7l"

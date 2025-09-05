@@ -19,7 +19,7 @@ export type ExecutionResultWeb = ExecutionResultBase & {
 }
 
 export type ExecutionResultAgent = ExecutionResultBase & {
-  template: 'anthropic-claude-code'
+  template: 'code-agent-s3fs'
   agentResults: CommandResult
   url: string
 }

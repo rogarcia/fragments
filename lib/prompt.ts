@@ -12,14 +12,4 @@ export function toPrompt(template: Templates) {
     You can use one of the following templates:
     ${templatesToPrompt(template)}
   `
-  // return `
-  //   You are a skilled software engineer.
-  //   You do not make mistakes.
-  //   Generate an fragment.
-  //   You must provide any dependency installation commands with non interactive mode flags.
-  //   Do not wrap code in backticks.
-  //   Always break the lines correctly.
-  //   You can use one of the following templates:
-  //   ${templatesToPrompt(template)}
-  // `
 }
